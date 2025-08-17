@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>My Proctor Diary</h1>
+    
+    <div class="row">
+        <div class="col">
+            {% if entries %}
+                <div class="list-group mt-3">
+                    {% for entry in entries %}
+                    <div class="list-group-item diary-entry {% if entry.action_required %}action-required{% endif %}">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h5 class="mb-1">Entry on {{ entry.entry_date.strftime('%Y-%m-%d %H:%M') }}</h5>
+                            <span class="progress-status status-{{ entry.status }}">
+                                {{ entry.status | title }}
+                            </span>
+                        </div>
+                        <p class="mb-2">{{ entry.content }}</p>
+                        
+                        {% if entry.action_required %}
+                        <div class="alert alert-warning">
+                            <h6>Action Required:</h6>
+                            <p>{{ entry.action_details }}</p>
+                            {% if entry.action_deadline %}
+                            <p class="mb-0"><strong>Deadline:</strong> {{ entry.action_deadline.strftime('%Y-%m-%d %H:%M') }}</p>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <p>No proctor diary entries found. Your proctor will add entries during your meetings and discussions.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="mt-3">
+        <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

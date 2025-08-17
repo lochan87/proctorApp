@@ -1,0 +1,157 @@
+/* Custom styles for the Proctor Diary System */
+
+/* Add some padding to the body for better spacing */
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+/* Style for dashboard cards */
+.dashboard-card {
+    transition: transform 0.3s ease;
+    height: 100%;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-5px);
+}
+
+.dashboard-card .card-body {
+    display: flex;
+    flex-direction: column;
+}
+
+.dashboard-card .card-title {
+    font-weight: bold;
+}
+
+.dashboard-card .card-text {
+    flex-grow: 1;
+}
+
+/* Style for student list items */
+.student-item {
+    border-left: 4px solid var(--bs-primary);
+}
+
+/* Style for mark items */
+.mark-item {
+    border-left: 4px solid var(--bs-success);
+}
+
+.mark-item.low-score {
+    border-left: 4px solid var(--bs-danger);
+}
+
+/* Style for diary entries */
+.diary-entry {
+    border-left: 4px solid var(--bs-info);
+}
+
+.diary-entry.action-required {
+    border-left: 4px solid var(--bs-warning);
+}
+
+/* Style for meetings */
+.meeting-card {
+    border-left: 4px solid var(--bs-purple);
+}
+
+.meeting-card.scheduled {
+    border-left: 4px solid var(--bs-primary);
+}
+
+.meeting-card.completed {
+    border-left: 4px solid var(--bs-success);
+}
+
+.meeting-card.cancelled {
+    border-left: 4px solid var(--bs-danger);
+}
+
+/* Style for study materials */
+.material-card {
+    transition: transform 0.2s ease;
+}
+
+.material-card:hover {
+    transform: scale(1.02);
+}
+
+/* Profile section styles */
+.profile-header {
+    background-color: var(--bs-dark);
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.profile-header h2 {
+    margin-bottom: 0.5rem;
+}
+
+.profile-details {
+    background-color: var(--bs-secondary-bg);
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+}
+
+/* Form styles */
+.form-card {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+/* Progress indicators */
+.progress-status {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.875rem;
+}
+
+.status-pending {
+    background-color: var(--bs-warning);
+    color: var(--bs-dark);
+}
+
+.status-in-progress {
+    background-color: var(--bs-info);
+    color: var(--bs-dark);
+}
+
+.status-completed {
+    background-color: var(--bs-success);
+    color: var(--bs-light);
+}
+
+.status-cancelled {
+    background-color: var(--bs-danger);
+    color: var(--bs-light);
+}
+
+/* Footer adjustment */
+.footer {
+    margin-top: 3rem;
+    width: 100%;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .dashboard-card {
+        margin-bottom: 1rem;
+    }
+    
+    .profile-header {
+        padding: 1rem;
+    }
+    
+    .profile-details {
+        padding: 1rem;
+    }
+}

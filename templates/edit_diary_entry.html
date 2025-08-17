@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card form-card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Edit Diary Entry for {{ student.first_name }} {{ student.last_name }}</h4>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h6>Student Information:</h6>
+                        <p><strong>Name:</strong> {{ student.first_name }} {{ student.last_name }}</p>
+                        <p><strong>USN:</strong> {{ student.roll_number }}</p>
+                        <p><strong>Department:</strong> {{ student.department }}</p>
+                        <p><strong>Batch:</strong> {{ student.batch }}</p>
+                    </div>
+                    
+                    <form method="POST" action="{{ url_for('edit_diary_entry', entry_id=form.id.data) }}">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            {{ form.content.label(class="form-label") }}
+                            {{ form.content(class="form-control", rows=5) }}
+                            {% for error in form.content.errors %}
+                                <span class="text-danger">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            {{ form.action_required(class="form-check-input") }}
+                            {{ form.action_required.label(class="form-check-label") }}
+                        </div>
+                        
+                        <div class="mb-3 action-fields" id="actionFields">
+                            {{ form.action_details.label(class="form-label") }}
+                            {{ form.action_details(class="form-control", rows=3) }}
+                            {% for error in form.action_details.errors %}
+                                <span class="text-danger">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="mb-3 action-fields" id="deadlineField">
+                            {{ form.action_deadline.label(class="form-label") }}
+                            {{ form.action_deadline(class="form-control", type="datetime-local") }}
+                            {% for error in form.action_deadline.errors %}
+                                <span class="text-danger">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.status.label(class="form-label") }}
+                            {{ form.status(class="form-select") }}
+                            {% for error in form.status.errors %}
+                                <span class="text-danger">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.submit(class="btn btn-primary") }}
+                            <a href="{{ url_for('view_student', student_id=student.id) }}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const actionRequired = document.getElementById('action_required');
+        const actionFields = document.querySelectorAll('.action-fields');
+        
+        function toggleActionFields() {
+            actionFields.forEach(field => {
+                field.style.display = actionRequired.checked ? 'block' : 'none';
+            });
+        }
+        
+        // Initial state
+        toggleActionFields();
+        
+        // Add event listener
+        actionRequired.addEventListener('change', toggleActionFields);
+    });
+</script>
+{% endblock %}

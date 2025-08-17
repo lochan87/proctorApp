@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Study Materials</h1>
+    
+    {% if current_user.is_proctor() %}
+    <div class="mb-4">
+        <a href="{{ url_for('upload_material') }}" class="btn btn-primary">Upload New Material</a>
+    </div>
+    {% endif %}
+    
+    {% if materials %}
+    <div class="row">
+        {% for material in materials %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ material.title }}</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Subject:</strong> {{ material.subject }}</p>
+                    <p><strong>Semester:</strong> {{ material.semester }}</p>
+                    {% if material.description %}
+                    <p><strong>Description:</strong> {{ material.description }}</p>
+                    {% endif %}
+                    <p><strong>Uploaded:</strong> {{ material.upload_date.strftime('%Y-%m-%d') }}</p>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ material.file_path }}" class="btn btn-primary" target="_blank">Download</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <p>No study materials have been uploaded yet.</p>
+    </div>
+    {% endif %}
+    
+    {% if current_user.is_student() %}
+    <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary mt-3">Back to Dashboard</a>
+    {% else %}
+    <a href="{{ url_for('proctor_dashboard') }}" class="btn btn-secondary mt-3">Back to Dashboard</a>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="profile-header">
+                <h2>{{ student.first_name }} {{ student.last_name }}</h2>
+                <p class="lead">Student Profile</p>
+            </div>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{{ url_for('add_marks', student_id=student.id) }}" class="btn btn-primary me-2">
+                <i class="fas fa-plus"></i> Add Marks
+            </a>
+            <a href="{{ url_for('add_diary_entry', student_id=student.id) }}" class="btn btn-success me-2">
+                <i class="fas fa-book"></i> Add Diary Entry
+            </a>
+            <a href="{{ url_for('schedule_meeting', student_id=student.id) }}" class="btn btn-info">
+                <i class="fas fa-calendar"></i> Schedule Meeting
+            </a>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card profile-details">
+                <div class="card-body">
+                    <h5 class="card-title">Student Information</h5>
+                    <hr>
+                    <p><strong>Name:</strong> {{ student.first_name }} {{ student.last_name }}</p>
+                    <p><strong>USN:</strong> {{ student.roll_number }}</p>
+                    <p><strong>Batch:</strong> {{ student.batch }}</p>
+                    <p><strong>Department:</strong> {{ student.department }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="row">
+                <!-- Academic Performance -->
+                <div class="col-12 mb-4">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Academic Performance</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if marks %}
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Subject</th>
+                                                <th>Semester</th>
+                                                <th>Marks</th>
+                                                <th>Grade</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for mark in marks %}
+                                                <tr class="{% if mark.marks_obtained / mark.total_marks < 0.4 %}table-danger{% endif %}">
+                                                    <td>{{ mark.subject }}</td>
+                                                    <td>{{ mark.semester }}</td>
+                                                    <td>{{ mark.marks_obtained }}/{{ mark.total_marks }} ({{ (mark.marks_obtained / mark.total_marks * 100)|round|int }}%)</td>
+                                                    <td>{{ mark.grade }}</td>
+                                                    <td>
+                                                        <a href="{{ url_for('edit_marks', mark_id=mark.id) }}" class="btn btn-sm btn-warning">Edit</a>
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <p>No marks recorded yet.</p>
+                                <a href="{{ url_for('add_marks', student_id=student.id) }}" class="btn btn-primary">Add Marks</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Diary Entries -->
+                <div class="col-12 mb-4">
+                    <div class="card">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">Proctor Diary Entries</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if diary_entries %}
+                                <div class="accordion" id="diaryAccordion">
+                                    {% for entry in diary_entries %}
+                                        <div class="accordion-item diary-entry {% if entry.action_required %}action-required{% endif %}">
+                                            <h2 class="accordion-header" id="heading{{ entry.id }}">
+                                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ entry.id }}" aria-expanded="false" aria-controls="collapse{{ entry.id }}">
+                                                    <div class="d-flex justify-content-between w-100 align-items-center me-3">
+                                                        <span>Entry from {{ entry.entry_date.strftime('%d %b, %Y') }}</span>
+                                                        <span class="progress-status status-{{ entry.status }}">{{ entry.status }}</span>
+                                                    </div>
+                                                </button>
+                                            </h2>
+                                            <div id="collapse{{ entry.id }}" class="accordion-collapse collapse" aria-labelledby="heading{{ entry.id }}" data-bs-parent="#diaryAccordion">
+                                                <div class="accordion-body">
+                                                    <p>{{ entry.content }}</p>
+                                                    {% if entry.action_required %}
+                                                        <div class="alert alert-warning">
+                                                            <h6>Action Required</h6>
+                                                            <p>{{ entry.action_details }}</p>
+                                                            {% if entry.action_deadline %}
+                                                                <p><strong>Deadline:</strong> {{ entry.action_deadline.strftime('%d %b, %Y %H:%M') }}</p>
+                                                            {% endif %}
+                                                        </div>
+                                                    {% endif %}
+                                                    <div class="mt-3">
+                                                        <a href="{{ url_for('edit_diary_entry', entry_id=entry.id) }}" class="btn btn-sm btn-warning">Edit Entry</a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <p>No diary entries recorded yet.</p>
+                                <a href="{{ url_for('add_diary_entry', student_id=student.id) }}" class="btn btn-success">Add Diary Entry</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Meetings -->
+                <div class="col-12 mb-4">
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0">Scheduled Meetings</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if meetings %}
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Title</th>
+                                                <th>Date & Time</th>
+                                                <th>Duration</th>
+                                                <th>Status</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for meeting in meetings %}
+                                                <tr>
+                                                    <td>{{ meeting.title }}</td>
+                                                    <td>{{ meeting.meeting_date.strftime('%d %b, %Y %H:%M') }}</td>
+                                                    <td>{{ meeting.duration_minutes }} mins</td>
+                                                    <td>
+                                                        <span class="progress-status status-{{ meeting.status }}">{{ meeting.status }}</span>
+                                                    </td>
+                                                    <td>
+                                                        <a href="{{ url_for('edit_meeting', meeting_id=meeting.id) }}" class="btn btn-sm btn-warning">Edit</a>
+                                                        {% if meeting.meeting_link %}
+                                                            <a href="{{ meeting.meeting_link }}" target="_blank" class="btn btn-sm btn-primary">Join</a>
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <p>No meetings scheduled yet.</p>
+                                <a href="{{ url_for('schedule_meeting', student_id=student.id) }}" class="btn btn-info">Schedule Meeting</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-4 mb-5">
+        <a href="{{ url_for('students') }}" class="btn btn-secondary">Back to Students</a>
+    </div>
+</div>
+{% endblock %}

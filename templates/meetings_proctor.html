@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Scheduled Meetings</h1>
+    
+    <div class="row mb-4">
+        <div class="col">
+            {% if students %}
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Schedule New Meeting</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Select a student to schedule a meeting with:</p>
+                        <div class="list-group">
+                            {% for student in students %}
+                            <a href="{{ url_for('schedule_meeting', student_id=student.id) }}" class="list-group-item list-group-item-action">
+                                {{ student.first_name }} {{ student.last_name }} (USN: {{ student.roll_number }})
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <p>You don't have any students assigned to you yet. <a href="{{ url_for('students') }}">Assign students</a> to schedule meetings.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col">
+            <h3>All Meetings</h3>
+            {% if meetings %}
+                <div class="accordion mt-3" id="meetingsAccordion">
+                    <div class="card">
+                        <div class="card-header bg-secondary">
+                            <ul class="nav nav-tabs card-header-tabs" id="meetingTabs" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button" role="tab" aria-controls="upcoming" aria-selected="true">Upcoming</button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="past-tab" data-bs-toggle="tab" data-bs-target="#past" type="button" role="tab" aria-controls="past" aria-selected="false">Past</button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="cancelled-tab" data-bs-toggle="tab" data-bs-target="#cancelled" type="button" role="tab" aria-controls="cancelled" aria-selected="false">Cancelled</button>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="card-body">
+                            <div class="tab-content" id="meetingTabContent">
+                                <div class="tab-pane fade show active" id="upcoming" role="tabpanel" aria-labelledby="upcoming-tab">
+                                    {% set upcoming_meetings = meetings|selectattr('status', 'equalto', 'scheduled')|list %}
+                                    {% if upcoming_meetings %}
+                                        <div class="list-group">
+                                            {% for meeting in upcoming_meetings %}
+                                            <div class="list-group-item meeting-card scheduled">
+                                                <div class="d-flex w-100 justify-content-between">
+                                                    <h5 class="mb-1">{{ meeting.title }}</h5>
+                                                    <small>{{ meeting.duration_minutes }} minutes</small>
+                                                </div>
+                                                <p class="mb-1">{{ meeting.description }}</p>
+                                                <p class="mb-1">
+                                                    <strong>Student:</strong> 
+                                                    {% for student in students %}
+                                                        {% if student.id == meeting.student_id %}
+                                                            {{ student.first_name }} {{ student.last_name }} (USN: {{ student.roll_number }})
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                </p>
+                                                <p><strong>Date & Time:</strong> {{ meeting.meeting_date.strftime('%Y-%m-%d %H:%M') }}</p>
+                                                {% if meeting.location %}
+                                                <p><strong>Location:</strong> {{ meeting.location }}</p>
+                                                {% endif %}
+                                                
+                                                <div class="mt-2">
+                                                    {% if meeting.meeting_link %}
+                                                    <a href="{{ meeting.meeting_link }}" target="_blank" class="btn btn-primary btn-sm">Join Meeting</a>
+                                                    {% endif %}
+                                                    <a href="{{ url_for('edit_meeting', meeting_id=meeting.id) }}" class="btn btn-warning btn-sm">Edit</a>
+                                                </div>
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <div class="alert alert-info">No upcoming meetings scheduled.</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="tab-pane fade" id="past" role="tabpanel" aria-labelledby="past-tab">
+                                    {% set past_meetings = meetings|selectattr('status', 'equalto', 'completed')|list %}
+                                    {% if past_meetings %}
+                                        <div class="list-group">
+                                            {% for meeting in past_meetings %}
+                                            <div class="list-group-item meeting-card completed">
+                                                <div class="d-flex w-100 justify-content-between">
+                                                    <h5 class="mb-1">{{ meeting.title }}</h5>
+                                                    <small>{{ meeting.duration_minutes }} minutes</small>
+                                                </div>
+                                                <p class="mb-1">{{ meeting.description }}</p>
+                                                <p class="mb-1">
+                                                    <strong>Student:</strong> 
+                                                    {% for student in students %}
+                                                        {% if student.id == meeting.student_id %}
+                                                            {{ student.first_name }} {{ student.last_name }} (USN: {{ student.roll_number }})
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                </p>
+                                                <p><strong>Date & Time:</strong> {{ meeting.meeting_date.strftime('%Y-%m-%d %H:%M') }}</p>
+                                                
+                                                <div class="mt-2">
+                                                    <a href="{{ url_for('edit_meeting', meeting_id=meeting.id) }}" class="btn btn-secondary btn-sm">View Details</a>
+                                                </div>
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <div class="alert alert-info">No completed meetings found.</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="tab-pane fade" id="cancelled" role="tabpanel" aria-labelledby="cancelled-tab">
+                                    {% set cancelled_meetings = meetings|selectattr('status', 'equalto', 'cancelled')|list %}
+                                    {% if cancelled_meetings %}
+                                        <div class="list-group">
+                                            {% for meeting in cancelled_meetings %}
+                                            <div class="list-group-item meeting-card cancelled">
+                                                <div class="d-flex w-100 justify-content-between">
+                                                    <h5 class="mb-1">{{ meeting.title }}</h5>
+                                                    <small>{{ meeting.duration_minutes }} minutes</small>
+                                                </div>
+                                                <p class="mb-1">{{ meeting.description }}</p>
+                                                <p class="mb-1">
+                                                    <strong>Student:</strong> 
+                                                    {% for student in students %}
+                                                        {% if student.id == meeting.student_id %}
+                                                            {{ student.first_name }} {{ student.last_name }} (USN: {{ student.roll_number }})
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                </p>
+                                                <p><strong>Scheduled Date & Time:</strong> {{ meeting.meeting_date.strftime('%Y-%m-%d %H:%M') }}</p>
+                                                
+                                                <div class="mt-2">
+                                                    <a href="{{ url_for('edit_meeting', meeting_id=meeting.id) }}" class="btn btn-secondary btn-sm">View Details</a>
+                                                </div>
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <div class="alert alert-info">No cancelled meetings found.</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <p>No meetings found. Schedule meetings with your students using the form above.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="mt-4 mb-5">
+        <a href="{{ url_for('proctor_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

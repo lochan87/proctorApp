@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>My Marks</h1>
+    
+    {% if marks %}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Academic Performance</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Subject</th>
+                            <th>Semester</th>
+                            <th>Marks</th>
+                            <th>Grade</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for mark in marks %}
+                        <tr>
+                            <td>{{ mark.subject }}</td>
+                            <td>{{ mark.semester }}</td>
+                            <td>{{ mark.marks_obtained }} / {{ mark.total_marks }}</td>
+                            <td>{{ mark.grade or 'N/A' }}</td>
+                            <td>{{ mark.remarks or 'No remarks' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <p>No marks have been recorded yet.</p>
+    </div>
+    {% endif %}
+    
+    <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Students Management</h1>
+    
+    <div class="row mb-4">
+        <div class="col">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">My Students</h5>
+                </div>
+                <div class="card-body">
+                    {% if assigned_students %}
+                    <div class="list-group">
+                        {% for student in assigned_students %}
+                        <a href="{{ url_for('view_student', student_id=student.id) }}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h5 class="mb-1">{{ student.first_name }} {{ student.last_name }}</h5>
+                                <small>USN: {{ student.roll_number }}</small>
+                            </div>
+                            <p class="mb-1">{{ student.department }} | Batch: {{ student.batch }}</p>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <p>You don't have any students assigned to you yet.</p>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <a href="{{ url_for('register_student') }}" class="btn btn-primary">Register New Student</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% if unassigned_students %}
+    <div class="row">
+        <div class="col">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">Unassigned Students</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">These students are registered but not assigned to any proctor yet. Click the "Assign to Me" button to assign them to you.</p>
+                    <div class="list-group">
+                        {% for student in unassigned_students %}
+                        <div class="list-group-item">
+                            <div class="d-flex w-100 justify-content-between align-items-center">
+                                <div>
+                                    <h5 class="mb-1">{{ student.first_name }} {{ student.last_name }}</h5>
+                                    <p class="mb-1">USN: {{ student.roll_number }}</p>
+                                    <p class="mb-0">{{ student.department }} | Batch: {{ student.batch }}</p>
+                                </div>
+                                <form action="{{ url_for('assign_student', student_id=student.id) }}" method="POST">
+                                    <button type="submit" class="btn btn-success">Assign to Me</button>
+                                </form>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <div class="mt-3">
+        <a href="{{ url_for('proctor_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

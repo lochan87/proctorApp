@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Proctor Diary Entries</h1>
+    
+    <div class="row mb-4">
+        <div class="col">
+            {% if students %}
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Create New Diary Entry</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Select a student to create a new diary entry:</p>
+                        <div class="list-group">
+                            {% for student in students %}
+                            <a href="{{ url_for('add_diary_entry', student_id=student.id) }}" class="list-group-item list-group-item-action">
+                                {{ student.first_name }} {{ student.last_name }} (USN: {{ student.roll_number }})
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <p>You don't have any students assigned to you yet. <a href="{{ url_for('students') }}">Assign students</a> to create diary entries.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col">
+            <h3>All Diary Entries</h3>
+            {% if entries %}
+                <div class="list-group mt-3">
+                    {% for entry in entries %}
+                    <div class="list-group-item diary-entry {% if entry.action_required %}action-required{% endif %}">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h5 class="mb-1">
+                                {% for student in students %}
+                                    {% if student.id == entry.student_id %}
+                                        {{ student.first_name }} {{ student.last_name }} (USN: {{ student.roll_number }})
+                                    {% endif %}
+                                {% endfor %}
+                            </h5>
+                            <small>{{ entry.entry_date.strftime('%Y-%m-%d %H:%M') }}</small>
+                        </div>
+                        <p class="mb-2">{{ entry.content }}</p>
+                        
+                        {% if entry.action_required %}
+                        <div class="alert alert-warning">
+                            <h6>Action Required:</h6>
+                            <p>{{ entry.action_details }}</p>
+                            {% if entry.action_deadline %}
+                            <p class="mb-0"><strong>Deadline:</strong> {{ entry.action_deadline.strftime('%Y-%m-%d %H:%M') }}</p>
+                            {% endif %}
+                            <span class="progress-status status-{{ entry.status }}">
+                                {{ entry.status | title }}
+                            </span>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="mt-2">
+                            <a href="{{ url_for('edit_diary_entry', entry_id=entry.id) }}" class="btn btn-sm btn-primary">Edit</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <p>No diary entries found. Add entries for your students using the form above.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="mt-3">
+        <a href="{{ url_for('proctor_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}
